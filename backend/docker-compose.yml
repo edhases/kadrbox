@@ -23,6 +23,7 @@ services:
       - RESEND_API=${RESEND_API:-}
       - SMTP_FROM=${SMTP_FROM:-Oxide Film <noreply@oxideteam.pp.ua>}
       - APP_URL=${APP_URL:-https://film.oxideteam.pp.ua}
+      - SSO_URL=${SSO_URL:-https://auth.oxideteam.pp.ua}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
       - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-https://film.oxideteam.pp.ua/api/v1/auth/google/callback}

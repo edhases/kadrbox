@@ -21,6 +21,8 @@ change the catalogue.
 - **Unified Library**: Watch history, continue-watching and favourites, synced across devices.
 - **Progress sync**: Sign in and your position, favourites and history follow you between
   devices.
+- **Oxide SSO**: one Oxide account (`auth.oxideteam.pp.ua`) signs you into the whole
+  ecosystem — see [`docs/OXIDE_SSO.md`](docs/OXIDE_SSO.md).
 - **Watch Party**: WebSocket rooms hosted by the backend — synchronised playback and chat.
 - **Advanced Player**: `media_kit`-based player with quality selection, subtitles and gestures.
 - **Cross-Platform**: Android, Linux and Windows (Material 3, light/dark/AMOLED).
@@ -236,6 +238,18 @@ IP), `LOG_FORMAT`, `LOG_LEVEL`.
 використовує `${VAR:?...}` і не даде розгорнути стек без них.
 
 **Health:** `/health`, `/healthz` (liveness), `/readyz` (PostgreSQL + Redis).
+
+**Вхід:** кнопка «Увійти через Oxide SSO» веде на портал
+`auth.oxideteam.pp.ua` і повертається loopback-редиректом; бекенд обмінює
+SSO-токен на film-сесію (`POST /api/v1/auth/sso`, змінна `SSO_URL`). Деталі —
+[`docs/OXIDE_SSO.md`](docs/OXIDE_SSO.md).
+
+### 🚀 Релізи
+
+Тег `v<версія>` запускає `.github/workflows/release.yml`: Windows
+portable ZIP + підписаний MSIX, Android APK, SHA-256 і `update.json` для
+in-app оновлень. Чому MSIX, а не MSI, і як один раз налаштувати підписи —
+[`docs/RELEASE.md`](docs/RELEASE.md).
 
 ### 🤝 Участь у розробці
 

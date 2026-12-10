@@ -130,7 +130,9 @@ class AuthService extends ChangeNotifier {
     _error = null;
 
     try {
-      if (provider == 'discord' ||
+      if (provider == 'oxide_sso') {
+        await _server.signInWithOxideSSO();
+      } else if (provider == 'discord' ||
           provider == 'telegram' ||
           provider == 'google') {
         await _server.signInWithOAuthLoopback(provider);
@@ -179,7 +181,12 @@ class AuthService extends ChangeNotifier {
     _error = null;
 
     try {
-      if (provider == 'discord' ||
+      if (provider == 'oxide_sso') {
+        await _server.signInWithOxideSSO(linkToken: _server.accessToken);
+        await fetchLinkedProviders();
+        notifyListeners();
+        Logger.i('Oxide SSO linked successfully', tag: _tag);
+      } else if (provider == 'discord' ||
           provider == 'telegram' ||
           provider == 'google') {
         await _server.signInWithOAuthLoopback(
@@ -229,6 +236,7 @@ class AuthService extends ChangeNotifier {
       if (user != null) {
         if (user['telegram_id'] != null) list.add('telegram');
         if (user['discord_id'] != null) list.add('discord');
+        if (user['oxide_id'] != null) list.add('oxide_sso');
         final email = (user['email'] as String? ?? '').toLowerCase();
         if (email.endsWith('@gmail.com') || user['is_google'] == true) {
           list.add('google');

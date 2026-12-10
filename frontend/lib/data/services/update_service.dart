@@ -202,7 +202,10 @@ class UpdateService {
       if (!downloadUrl.startsWith('https://')) {
         throw StateError('Refusing to download an update over $downloadUrl');
       }
-      final extension = Platform.isAndroid ? 'apk' : 'exe';
+      // Windows updates ship as MSIX (see docs/RELEASE.md): the extension
+      // decides which installer the OS opens, so an .exe name on MSIX bytes
+      // would hand the user an unusable file.
+      final extension = Platform.isAndroid ? 'apk' : 'msix';
 
       // Clean up old updates before downloading
       await cleanupOldUpdates(excludeVersionCode: platformInfo.versionCode);

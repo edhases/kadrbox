@@ -347,12 +347,12 @@ func TestUnlinkProvider(t *testing.T) {
 		wantStatus(t, rr, http.StatusUnauthorized)
 	})
 
-	t.Run("only telegram and discord can be unlinked", func(t *testing.T) {
+	t.Run("only telegram, discord and oxide_sso can be unlinked", func(t *testing.T) {
 		for _, name := range []string{"", "google", "facebook", "Telegram"} {
 			rr := postJSON(t, h.UnlinkProvider, "/api/v1/auth/unlink", ctxWithUser(linked.ID),
 				map[string]string{"provider": name})
 			wantStatus(t, rr, http.StatusBadRequest)
-			wantErrorBody(t, rr, "telegram or discord")
+			wantErrorBody(t, rr, "telegram, discord or oxide_sso")
 		}
 	})
 

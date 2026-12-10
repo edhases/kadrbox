@@ -9,6 +9,13 @@ class AppConfig {
   // Kadrbox Go Server backend (high-performance lightweight Go + PostgreSQL + Redis via Cloudflare Tunnel)
   static const String defaultServerUrl = 'https://film.oxideteam.pp.ua';
   static String serverBaseUrl = defaultServerUrl;
+
+  // Oxide SSO (PocketBase portal). The app never collects SSO passwords: it
+  // opens the portal with a loopback redirect_uri, receives the PocketBase
+  // token in the URL fragment, and exchanges it at the film backend's
+  // POST /api/v1/auth/sso for the usual access/refresh pair.
+  static const String ssoBaseUrl = 'https://auth.oxideteam.pp.ua';
+  static const String ssoClientId = 'oxide_film';
   static String get serverApiUrl => '$serverBaseUrl/api/v1';
   static String get serverWsUrl {
     final uri = Uri.parse(serverBaseUrl);

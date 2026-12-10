@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -360,6 +361,174 @@ class KadrboxServerService {
     } finally {
       await server?.close(force: true);
     }
+  }
+
+  /// Exchange an Oxide SSO (PocketBase) token for the film token pair.
+  ///
+  /// [linkToken] is the current film access token when the SSO identity is
+  /// being attached to an already signed-in account; the backend then links
+  /// instead of resolving by oxide_id/email (and refuses a second claim).
+  Future<void> signInWithOxideSSOToken(
+    String ssoToken, {
+    String? linkToken,
+  }) async {
+    final url = '${AppConfig.serverApiUrl}/auth/sso';
+    try {
+      final res = await _apiClient.postJson(
+        url,
+        data: {
+          'token': ssoToken.trim(),
+          if (linkToken != null && linkToken.isNotEmpty)
+            'link_token': linkToken,
+        },
+      );
+      if (res.isEmpty) {
+        throw Exception('Неочікувана відповідь від сервера');
+      }
+      await _saveAuthData(res);
+      Logger.i('User logged in with Oxide SSO: $userEmail', tag: _tag);
+    } catch (e) {
+      Logger.e('Oxide SSO sign in failed', tag: _tag, error: e);
+      rethrow;
+    }
+  }
+
+  /// Sign in with Oxide SSO via the portal and a loopback redirect.
+  ///
+  /// The portal returns `#token=...&state=...` in the URL fragment, which a
+  /// loopback HTTP server never sees — fragments are client-side only. So the
+  /// first loopback hit serves a tiny bridge page that re-sends the fragment
+  /// as a query string; only the second hit completes the flow. The `state`
+  /// nonce is minted here, and a mismatched state aborts the exchange.
+  Future<void> signInWithOxideSSO({String? linkToken}) async {
+    HttpServer? server;
+    StreamSubscription<HttpRequest>? sub;
+    try {
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      final state = _randomHex(16);
+      final redirectUri = 'http://127.0.0.1:${server.port}/callback';
+
+      final portalUri = Uri.parse('${AppConfig.ssoBaseUrl}/').replace(
+        queryParameters: {
+          'client_id': AppConfig.ssoClientId,
+          'redirect_uri': redirectUri,
+          'state': state,
+        },
+      );
+
+      Logger.i('Launching Oxide SSO with loopback: $redirectUri', tag: _tag);
+      if (!await launchUrl(portalUri, mode: LaunchMode.externalApplication)) {
+        throw Exception('Не вдалося відкрити портал Oxide SSO');
+      }
+
+      final completer = Completer<HttpRequest>();
+      sub = server.listen((req) {
+        if (req.uri.path != '/callback') {
+          req.response.statusCode = HttpStatus.notFound;
+          req.response.close();
+          return;
+        }
+        final token = req.uri.queryParameters['token'];
+        if (token == null || token.isEmpty) {
+          // Fragment-only hit: hand back the bridge page, keep waiting.
+          req.response
+            ..statusCode = HttpStatus.ok
+            ..headers.contentType = ContentType.html
+            ..write(_ssoBridgePage());
+          req.response.close();
+          return;
+        }
+        if (!completer.isCompleted) {
+          completer.complete(req);
+        }
+      });
+
+      final request = await completer.future.timeout(
+        const Duration(minutes: 5),
+        onTimeout: () => throw TimeoutException(
+          'Час очікування входу через Oxide SSO вичерпано',
+        ),
+      );
+      await sub.cancel();
+      sub = null;
+
+      final params = request.uri.queryParameters;
+      final returnedState = params['state'];
+      final ssoToken = params['token'];
+      if (returnedState != state || ssoToken == null || ssoToken.isEmpty) {
+        request.response
+          ..statusCode = HttpStatus.badRequest
+          ..headers.contentType = ContentType.html
+          ..write(
+            _oauthResultPage(
+              success: false,
+              title: 'Не вдалося увійти',
+              message: 'Портал Oxide SSO повернув несподіваний результат.',
+            ),
+          );
+        await request.response.close();
+        throw Exception('Вхід через Oxide SSO скасовано або недійсний');
+      }
+
+      await signInWithOxideSSOToken(ssoToken, linkToken: linkToken);
+
+      request.response
+        ..statusCode = HttpStatus.ok
+        ..headers.contentType = ContentType.html
+        ..write(
+          _oauthResultPage(
+            success: true,
+            title: 'Ви увійшли',
+            message: 'Вхід через Oxide SSO пройшов успішно.',
+          ),
+        );
+      await request.response.close();
+
+      if (!kIsWeb &&
+          (defaultTargetPlatform == TargetPlatform.windows ||
+              defaultTargetPlatform == TargetPlatform.linux ||
+              defaultTargetPlatform == TargetPlatform.macOS)) {
+        try {
+          await windowManager.show();
+          await windowManager.focus();
+        } catch (_) {}
+      }
+    } finally {
+      await sub?.cancel();
+      await server?.close(force: true);
+    }
+  }
+
+  static String _randomHex(int bytes) {
+    final rng = Random.secure();
+    return List<int>.generate(
+      bytes,
+      (_) => rng.nextInt(256),
+    ).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  }
+
+  /// Bridge page for the SSO loopback: reads `#token=...` from the fragment
+  /// (invisible to the server) and re-requests `/callback` with it as a query.
+  static String _ssoBridgePage() {
+    return '''<!DOCTYPE html>
+<html lang="uk"><head><meta charset="UTF-8">
+<title>Oxide SSO — Kadrbox</title></head>
+<body style="font-family:sans-serif;background:#0b0f1a;color:#f1f5f9;text-align:center;padding:48px">
+<p>Завершення входу через Oxide SSO…</p>
+<script>
+(function () {
+  var hash = new URLSearchParams(window.location.hash.substring(1));
+  var q = new URLSearchParams();
+  if (hash.get('token')) q.set('token', hash.get('token'));
+  if (hash.get('state')) q.set('state', hash.get('state'));
+  if (q.get('token')) {
+    window.location.replace('/callback?' + q.toString());
+  } else {
+    document.body.innerHTML = '<p>Oxide SSO не повернув токен. Закрийте вкладку та спробуйте ще раз.</p>';
+  }
+})();
+</script>
+</body></html>''';
   }
 
   /// Branded HTML page shown in the browser after OAuth loopback completes.
@@ -997,14 +1166,17 @@ class KadrboxServerService {
     }
     final url = '${AppConfig.serverApiUrl}/watch-party/tickets';
     final res = await _withAuthRecovery(
-      () => _apiClient.postJson(url, data: {
-        'roomCode': roomCode,
-        'isHost': isHost,
-        // Null-aware so the key is absent rather than null: the server decodes
-        // into a plain string, and "absent" and "explicitly empty" are not the
-        // same thing to a Go decoder's zero value.
-        'userName': ?userName,
-      }),
+      () => _apiClient.postJson(
+        url,
+        data: {
+          'roomCode': roomCode,
+          'isHost': isHost,
+          // Null-aware so the key is absent rather than null: the server decodes
+          // into a plain string, and "absent" and "explicitly empty" are not the
+          // same thing to a Go decoder's zero value.
+          'userName': ?userName,
+        },
+      ),
     );
     final ticket = res['ticket'];
     if (ticket is! String || ticket.isEmpty) {
@@ -1023,9 +1195,9 @@ class KadrboxServerService {
     required String ticket,
   }) async {
     final baseUrl = AppConfig.serverWsUrl;
-    final uri = Uri.parse(baseUrl).replace(
-      queryParameters: {'room': roomCode, 'ticket': ticket},
-    );
+    final uri = Uri.parse(
+      baseUrl,
+    ).replace(queryParameters: {'room': roomCode, 'ticket': ticket});
 
     Logger.i(
       'Connecting to Watch Party WebSocket: base=$baseUrl url=$uri',

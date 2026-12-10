@@ -18,6 +18,10 @@ type User struct {
 	IsVerified   bool      `json:"is_verified"`
 	TelegramID   *int64    `json:"telegram_id,omitempty"`
 	DiscordID    *string   `json:"discord_id,omitempty"`
+	// OxideID is the PocketBase user id from Oxide SSO
+	// (auth.oxideteam.pp.ua, collection `users`), set when the account is
+	// signed in through — or linked to — Oxide SSO.
+	OxideID *string `json:"oxide_id,omitempty"`
 	CreatedAt    time.Time `json:"created_at"`
 	UpdatedAt    time.Time `json:"updated_at"`
 }

@@ -181,6 +181,10 @@ func run(ctx context.Context, cfg *config.Config) error {
 	}
 
 	authHandler := transporthttp.NewAuthHandler(userRepo, redisClient, emailSvc, cfg.JWTSecret, cfg.GoogleClientID)
+	authHandler.SetSSO(cfg.SSOURL)
+	if cfg.SSOURL != "" {
+		log.Println("[OAuth] Oxide SSO configured ✓ (" + cfg.SSOURL + ")")
+	}
 	authHandler.SetGoogleOAuth(cfg.GoogleClientID, cfg.GoogleClientSecret, cfg.GoogleRedirectURI)
 	authHandler.SetOAuth(
 		cfg.TelegramBotToken,

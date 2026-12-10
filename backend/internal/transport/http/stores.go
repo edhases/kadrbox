@@ -52,6 +52,10 @@ type UserStore interface {
 	LinkDiscord(ctx context.Context, userID uuid.UUID, discordID string) error
 	UnlinkTelegram(ctx context.Context, userID uuid.UUID) error
 	UnlinkDiscord(ctx context.Context, userID uuid.UUID) error
+
+	GetUserByOxideID(ctx context.Context, oxideID string) (*domain.User, error)
+	LinkOxideID(ctx context.Context, userID uuid.UUID, oxideID string) error
+	UnlinkOxideID(ctx context.Context, userID uuid.UUID) error
 }
 
 // RefreshStore covers the Redis calls made by AuthHandler. It is deliberately

@@ -15,11 +15,20 @@ is the deliverable — nothing here tells anyone how to scrape anything.
 | [plugins/AUTHORING.md](./plugins/AUTHORING.md) | The author's guide: order of work, decisions, traps |
 | [plugins/CONCEPT.md](./plugins/CONCEPT.md) | Why the model is shaped this way, and what was rejected |
 | [plugins/SECURITY.md](./plugins/SECURITY.md) | Threat model and the rules a server author must honour |
+| [stub/](./stub/) | Reference stub server with synthetic fixtures + how to run the conformance checker against it or any real plugin |
 
-**Not written yet**, despite earlier revisions of this file claiming otherwise:
-a machine-readable `conformance/` suite, a `fixtures/` directory of sample
-payloads, and a reference `stub/` server. Until they exist, the contract is
-`openapi.yaml` plus the worked examples inside it.
+A reference `stub/` server (synthetic fixtures, no dependencies) and the
+conformance checker `scripts/check_catalog_plugin.py` exist so a plugin can
+be verified against the contract mechanically:
+
+```bash
+cd contracts/stub && go run .
+python scripts/check_catalog_plugin.py http://127.0.0.1:8099
+```
+
+Still **not written yet**: a `fixtures/` directory of sample payloads.
+Until it exists, the contract is `openapi.yaml` plus the worked examples
+inside it and the stub's behaviour.
 
 ## Endpoints at a glance
 

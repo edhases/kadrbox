@@ -38,6 +38,7 @@ type AuthHandler struct {
 	googleClientID      string
 	googleClientSecret  string
 	googleRedirectURI   string
+	ssoURL              string
 	telegramBotToken    string
 	telegramBotUsername string
 	discordClientID     string
@@ -1642,8 +1643,8 @@ func (h *AuthHandler) UnlinkProvider(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Provider string `json:"provider"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || (body.Provider != "telegram" && body.Provider != "discord") {
-		jsonError(w, "provider must be telegram or discord", http.StatusBadRequest)
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || (body.Provider != "telegram" && body.Provider != "discord" && body.Provider != "oxide_sso") {
+		jsonError(w, "provider must be telegram, discord or oxide_sso", http.StatusBadRequest)
 		return
 	}
 
@@ -1663,6 +1664,9 @@ func (h *AuthHandler) UnlinkProvider(w http.ResponseWriter, r *http.Request) {
 		if body.Provider != "discord" && user.DiscordID != nil {
 			remaining++
 		}
+		if body.Provider != "oxide_sso" && user.OxideID != nil {
+			remaining++
+		}
 		if remaining == 0 {
 			jsonError(w, "cannot unlink the last login method", http.StatusBadRequest)
 			return
@@ -1678,6 +1682,11 @@ func (h *AuthHandler) UnlinkProvider(w http.ResponseWriter, r *http.Request) {
 	case "discord":
 		if err := h.userRepo.UnlinkDiscord(r.Context(), userID); err != nil {
 			jsonError(w, "failed to unlink discord", http.StatusInternalServerError)
+			return
+		}
+	case "oxide_sso":
+		if err := h.userRepo.UnlinkOxideID(r.Context(), userID); err != nil {
+			jsonError(w, "failed to unlink oxide sso", http.StatusInternalServerError)
 			return
 		}
 	}

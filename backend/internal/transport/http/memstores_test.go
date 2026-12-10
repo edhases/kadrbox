@@ -39,6 +39,7 @@ type memUserStore struct {
 
 	telegramIDs map[int64]uuid.UUID
 	discordIDs  map[string]uuid.UUID
+	oxideIDs    map[string]uuid.UUID
 
 	verificationTokens map[string]uuid.UUID
 	resetTokens        map[string]uuid.UUID
@@ -51,8 +52,10 @@ type memUserStore struct {
 	markedVerified  int
 	linkedTelegram  int
 	linkedDiscord   int
+	linkedOxide     int
 	unlinkedTm      int
 	unlinkedDisc    int
+	unlinkedOxide   int
 }
 
 func newMemUserStore() *memUserStore {
@@ -61,6 +64,7 @@ func newMemUserStore() *memUserStore {
 		byEmail:            map[string]uuid.UUID{},
 		telegramIDs:        map[int64]uuid.UUID{},
 		discordIDs:         map[string]uuid.UUID{},
+		oxideIDs:           map[string]uuid.UUID{},
 		verificationTokens: map[string]uuid.UUID{},
 		resetTokens:        map[string]uuid.UUID{},
 	}
@@ -206,6 +210,9 @@ func (s *memUserStore) DeleteUser(ctx context.Context, id uuid.UUID) error {
 	if u.DiscordID != nil {
 		delete(s.discordIDs, *u.DiscordID)
 	}
+	if u.OxideID != nil {
+		delete(s.oxideIDs, *u.OxideID)
+	}
 	return nil
 }
 
@@ -349,6 +356,49 @@ func (s *memUserStore) UnlinkDiscord(ctx context.Context, userID uuid.UUID) erro
 	if u.DiscordID != nil {
 		delete(s.discordIDs, *u.DiscordID)
 		u.DiscordID = nil
+	}
+	return nil
+}
+
+func (s *memUserStore) GetUserByOxideID(ctx context.Context, oxideID string) (*domain.User, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	id, ok := s.oxideIDs[oxideID]
+	if !ok {
+		return nil, ErrNotFound
+	}
+	clone := *s.byID[id]
+	return &clone, nil
+}
+
+func (s *memUserStore) LinkOxideID(ctx context.Context, userID uuid.UUID, oxideID string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	u, ok := s.byID[userID]
+	if !ok {
+		return ErrNotFound
+	}
+	if other, taken := s.oxideIDs[oxideID]; taken && other != userID {
+		return ErrConflict
+	}
+	s.linkedOxide++
+	v := oxideID
+	u.OxideID = &v
+	s.oxideIDs[oxideID] = userID
+	return nil
+}
+
+func (s *memUserStore) UnlinkOxideID(ctx context.Context, userID uuid.UUID) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	u, ok := s.byID[userID]
+	if !ok {
+		return ErrNotFound
+	}
+	s.unlinkedOxide++
+	if u.OxideID != nil {
+		delete(s.oxideIDs, *u.OxideID)
+		u.OxideID = nil
 	}
 	return nil
 }

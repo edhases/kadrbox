@@ -37,6 +37,9 @@ type Config struct {
 	DiscordClientID     string
 	DiscordClientSecret string
 	DiscordRedirectURI  string
+	// SSOURL is the Oxide SSO (PocketBase) base URL used to introspect SSO
+	// tokens at POST /api/v1/auth/sso. Empty disables the endpoint.
+	SSOURL string
 }
 
 func (c *Config) PostgresDSN() string {
@@ -75,6 +78,7 @@ func Load() *Config {
 		DiscordClientID:     getEnv("DISCORD_CLIENT_ID", ""),
 		DiscordClientSecret: getEnv("DISCORD_CLIENT_SECRET", ""),
 		DiscordRedirectURI:  getEnv("DISCORD_REDIRECT_URI", "https://film.oxideteam.pp.ua/api/v1/auth/discord/callback"),
+		SSOURL:              strings.TrimRight(getEnv("SSO_URL", "https://auth.oxideteam.pp.ua"), "/"),
 	}
 }
 
@@ -118,6 +122,16 @@ func (c *Config) Validate() error {
 	}
 	if c.AppURL == "" {
 		errs = append(errs, "APP_URL is required (used for OAuth redirect URIs)")
+	}
+	if c.SSOURL != "" {
+		u, err := url.Parse(c.SSOURL)
+		if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") {
+			errs = append(errs, "SSO_URL must be an absolute http(s) URL")
+		} else if u.Scheme == "http" && u.Hostname() != "127.0.0.1" && u.Hostname() != "localhost" {
+			// Tokens are forwarded to this host as Bearer credentials; a
+			// plaintext endpoint would leak every SSO token in transit.
+			errs = append(errs, "SSO_URL must use https (http is allowed only for localhost)")
+		}
 	}
 
 	if len(errs) > 0 {

@@ -100,6 +100,7 @@ func NewRouter(
 			r.Post("/telegram", authH.TelegramAuth)
 			r.Get("/telegram/login", authH.TelegramLoginWeb)
 			r.Get("/telegram/callback", authH.TelegramCallbackWeb)
+			r.Post("/sso", authH.SSOAuth)
 			r.Post("/discord", authH.DiscordAuthAPI)
 			r.Get("/discord/login", authH.DiscordLogin)
 			r.Get("/discord/callback", authH.DiscordCallback)

@@ -190,9 +190,9 @@ class _ProfilePageState extends State<ProfilePage> {
         passwords.fresh,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Пароль успішно змінено')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Пароль успішно змінено')));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -704,6 +704,12 @@ class _ProfilePageState extends State<ProfilePage> {
           'Telegram',
           Icons.send,
           linked.contains('telegram'),
+        ),
+        _buildProviderTile(
+          'oxide_sso',
+          'Oxide SSO',
+          Icons.fingerprint,
+          linked.contains('oxide_sso'),
         ),
       ],
     );

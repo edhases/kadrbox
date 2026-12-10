@@ -28,6 +28,7 @@ var (
 	ErrEmailTaken    = ErrUserAlreadyExists
 	ErrTelegramTaken = errors.New("telegram id is already linked to another account")
 	ErrDiscordTaken  = errors.New("discord id is already linked to another account")
+	ErrOxideTaken    = errors.New("oxide sso id is already linked to another account")
 
 	ErrTokenNotFound      = errors.New("verification token not found or expired")
 	ErrResetTokenNotFound = errors.New("reset token not found or expired")
@@ -46,7 +47,7 @@ func (r *UserRepository) CreateUser(ctx context.Context, email, passwordHash, us
 	query := `
 		INSERT INTO users (email, password_hash, username, role, is_verified, created_at, updated_at)
 		VALUES ($1, $2, $3, 'user', FALSE, NOW(), NOW())
-		RETURNING id, email, password_hash, username, avatar_url, bio, role, is_verified, telegram_id, discord_id, created_at, updated_at
+		RETURNING id, email, password_hash, username, avatar_url, bio, role, is_verified, telegram_id, discord_id, oxide_id, created_at, updated_at
 	`
 	return r.scanUser(r.pool.QueryRow(ctx, query, normalizeEmail(email), passwordHash, username))
 }
@@ -57,7 +58,7 @@ func (r *UserRepository) CreateUser(ctx context.Context, email, passwordHash, us
 // request must still find the account instead of creating a second one.
 func (r *UserRepository) GetUserByEmail(ctx context.Context, email string) (*domain.User, error) {
 	query := `
-		SELECT id, email, password_hash, username, avatar_url, bio, role, is_verified, telegram_id, discord_id, created_at, updated_at
+		SELECT id, email, password_hash, username, avatar_url, bio, role, is_verified, telegram_id, discord_id, oxide_id, created_at, updated_at
 		FROM users WHERE LOWER(email) = LOWER($1)
 	`
 	return r.scanUser(r.pool.QueryRow(ctx, query, email))
@@ -66,7 +67,7 @@ func (r *UserRepository) GetUserByEmail(ctx context.Context, email string) (*dom
 // GetUserByID отримує профіль за UUID
 func (r *UserRepository) GetUserByID(ctx context.Context, id uuid.UUID) (*domain.User, error) {
 	query := `
-		SELECT id, email, password_hash, username, avatar_url, bio, role, is_verified, telegram_id, discord_id, created_at, updated_at
+		SELECT id, email, password_hash, username, avatar_url, bio, role, is_verified, telegram_id, discord_id, oxide_id, created_at, updated_at
 		FROM users WHERE id = $1
 	`
 	return r.scanUser(r.pool.QueryRow(ctx, query, id))
@@ -146,7 +147,7 @@ func (r *UserRepository) UpdateProfile(ctx context.Context, id uuid.UUID, userna
 		    avatar_url = CASE WHEN $4 <> '' THEN $4 ELSE avatar_url END,
 		    updated_at = NOW()
 		WHERE id = $1
-		RETURNING id, email, password_hash, username, avatar_url, bio, role, is_verified, telegram_id, discord_id, created_at, updated_at
+		RETURNING id, email, password_hash, username, avatar_url, bio, role, is_verified, telegram_id, discord_id, oxide_id, created_at, updated_at
 	`
 	return r.scanUser(r.pool.QueryRow(ctx, query, id, username, bio, avatarURL))
 }
@@ -278,7 +279,7 @@ func (r *UserRepository) MarkPasswordResetUsed(ctx context.Context, userID uuid.
 // GetUserByTelegramID шукає користувача за Telegram ID
 func (r *UserRepository) GetUserByTelegramID(ctx context.Context, telegramID int64) (*domain.User, error) {
 	query := `
-		SELECT id, email, password_hash, username, avatar_url, bio, role, is_verified, telegram_id, discord_id, created_at, updated_at
+		SELECT id, email, password_hash, username, avatar_url, bio, role, is_verified, telegram_id, discord_id, oxide_id, created_at, updated_at
 		FROM users WHERE telegram_id = $1
 	`
 	return r.scanUser(r.pool.QueryRow(ctx, query, telegramID))
@@ -287,7 +288,7 @@ func (r *UserRepository) GetUserByTelegramID(ctx context.Context, telegramID int
 // GetUserByDiscordID шукає користувача за Discord ID
 func (r *UserRepository) GetUserByDiscordID(ctx context.Context, discordID string) (*domain.User, error) {
 	query := `
-		SELECT id, email, password_hash, username, avatar_url, bio, role, is_verified, telegram_id, discord_id, created_at, updated_at
+		SELECT id, email, password_hash, username, avatar_url, bio, role, is_verified, telegram_id, discord_id, oxide_id, created_at, updated_at
 		FROM users WHERE discord_id = $1
 	`
 	return r.scanUser(r.pool.QueryRow(ctx, query, discordID))
@@ -311,6 +312,35 @@ func (r *UserRepository) UnlinkTelegram(ctx context.Context, userID uuid.UUID) e
 	return err
 }
 
+// GetUserByOxideID шукає користувача за Oxide SSO (PocketBase) id.
+func (r *UserRepository) GetUserByOxideID(ctx context.Context, oxideID string) (*domain.User, error) {
+	query := `
+		SELECT id, email, password_hash, username, avatar_url, bio, role, is_verified, telegram_id, discord_id, oxide_id, created_at, updated_at
+		FROM users WHERE oxide_id = $1
+	`
+	return r.scanUser(r.pool.QueryRow(ctx, query, oxideID))
+}
+
+// LinkOxideID прив'язує Oxide SSO id до існуючого користувача.
+// The partial unique index is the guard against linking one PocketBase
+// identity to two local accounts; a violation surfaces as ErrOxideTaken.
+func (r *UserRepository) LinkOxideID(ctx context.Context, userID uuid.UUID, oxideID string) error {
+	_, err := r.pool.Exec(ctx, `UPDATE users SET oxide_id = $2, updated_at = NOW() WHERE id = $1`, userID, oxideID)
+	if err != nil {
+		if sentinel, ok := classifyUserConstraint(err); ok {
+			return sentinel
+		}
+		return err
+	}
+	return nil
+}
+
+// UnlinkOxideID відв'язує Oxide SSO id від користувача
+func (r *UserRepository) UnlinkOxideID(ctx context.Context, userID uuid.UUID) error {
+	_, err := r.pool.Exec(ctx, `UPDATE users SET oxide_id = NULL, updated_at = NOW() WHERE id = $1`, userID)
+	return err
+}
+
 // UnlinkDiscord відв'язує Discord ID від користувача
 func (r *UserRepository) UnlinkDiscord(ctx context.Context, userID uuid.UUID) error {
 	_, err := r.pool.Exec(ctx, `UPDATE users SET discord_id = NULL, updated_at = NOW() WHERE id = $1`, userID)
@@ -320,9 +350,9 @@ func (r *UserRepository) UnlinkDiscord(ctx context.Context, userID uuid.UUID) er
 // CreateOAuthUser створює верифікованого користувача через OAuth (Google/Telegram/Discord)
 func (r *UserRepository) CreateOAuthUser(ctx context.Context, email, passwordHash, username, avatarURL string, telegramID *int64, discordID *string) (*domain.User, error) {
 	query := `
-		INSERT INTO users (email, password_hash, username, avatar_url, role, is_verified, telegram_id, discord_id, created_at, updated_at)
+		INSERT INTO users (email, password_hash, username, avatar_url, role, is_verified, telegram_id, discord_id, oxide_id, created_at, updated_at)
 		VALUES ($1, $2, $3, NULLIF($4, ''), 'user', TRUE, $5, $6, NOW(), NOW())
-		RETURNING id, email, password_hash, username, avatar_url, bio, role, is_verified, telegram_id, discord_id, created_at, updated_at
+		RETURNING id, email, password_hash, username, avatar_url, bio, role, is_verified, telegram_id, discord_id, oxide_id, created_at, updated_at
 	`
 	return r.scanUser(r.pool.QueryRow(ctx, query, normalizeEmail(email), passwordHash, username, avatarURL, telegramID, discordID))
 }
@@ -349,6 +379,7 @@ func (r *UserRepository) scanUser(row pgx.Row) (*domain.User, error) {
 		&user.IsVerified,
 		&user.TelegramID,
 		&user.DiscordID,
+		&user.OxideID,
 		&user.CreatedAt,
 		&user.UpdatedAt,
 	)
@@ -389,6 +420,8 @@ func classifyUserConstraint(err error) (error, bool) {
 			return ErrTelegramTaken, true
 		case "users_discord_id_key":
 			return ErrDiscordTaken, true
+		case "idx_users_oxide_id", "users_oxide_id_key":
+			return ErrOxideTaken, true
 		}
 		// Constraint names depend on how the table was created, so fall back to
 		// matching the column name inside the constraint.
@@ -399,6 +432,8 @@ func classifyUserConstraint(err error) (error, bool) {
 			return ErrTelegramTaken, true
 		case strings.Contains(pgErr.ConstraintName, "discord"):
 			return ErrDiscordTaken, true
+		case strings.Contains(pgErr.ConstraintName, "oxide"):
+			return ErrOxideTaken, true
 		}
 		return ErrUserAlreadyExists, true
 	}

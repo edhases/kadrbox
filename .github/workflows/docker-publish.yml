@@ -5,6 +5,8 @@ on:
     branches:
       - dev
       - main
+    tags:
+      - 'v*.*.*'
     paths:
       - 'backend/**'
       - '.github/workflows/docker-publish.yml'
@@ -57,6 +59,7 @@ jobs:
           tags: |
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
             type=ref,event=branch
+            type=semver,pattern={{version}}
             type=sha
 
       - name: Build and push Docker image

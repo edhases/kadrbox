@@ -442,6 +442,39 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                           const SizedBox(height: 24),
 
+                          // Oxide SSO — the ecosystem-wide sign-in. Opens the
+                          // SSO portal in the browser and returns through a
+                          // loopback redirect; no SSO password is typed here.
+                          SizedBox(
+                            height: 50,
+                            child: OutlinedButton.icon(
+                              onPressed: _isLoading
+                                  ? null
+                                  : () => _handleSocialLogin('oxide_sso'),
+                              icon: const Icon(
+                                Icons.fingerprint,
+                                color: Colors.white,
+                              ),
+                              label: const Text(
+                                'Увійти через Oxide SSO',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                side: const BorderSide(
+                                  color: AppTheme.primaryColor,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+
                           // Social buttons
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
