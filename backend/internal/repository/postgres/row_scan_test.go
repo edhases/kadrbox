@@ -133,13 +133,14 @@ func TestCovScanUserMapsEveryColumn(t *testing.T) {
 	id := uuid.New()
 	repo := &UserRepository{}
 	avatarURL, bio, discordID := "https://cdn/a.png", "bio", "discord-1"
+	oxideID := "pb-user-1"
 	telegramID := int64(4242)
 	created := time.Date(2024, 3, 1, 12, 0, 0, 0, time.UTC)
 	updated := created.Add(time.Hour)
 
 	got, err := repo.scanUser(&fakeRow{values: []any{
 		id, "user@example.com", "hash", "user", &avatarURL, &bio,
-		"admin", true, &telegramID, &discordID, created, updated,
+		"admin", true, &telegramID, &discordID, &oxideID, created, updated,
 	}})
 	if err != nil {
 		t.Fatalf("scanUser: %v", err)
@@ -156,6 +157,7 @@ func TestCovScanUserMapsEveryColumn(t *testing.T) {
 		IsVerified:   true,
 		TelegramID:   &telegramID,
 		DiscordID:    &discordID,
+		OxideID:      &oxideID,
 		CreatedAt:    created,
 		UpdatedAt:    updated,
 	}
@@ -170,7 +172,7 @@ func TestCovScanUserNormalisesNullOptionalColumns(t *testing.T) {
 	repo := &UserRepository{}
 	got, err := repo.scanUser(&fakeRow{values: []any{
 		uuid.New(), "n@example.com", "hash", "n", nil, nil,
-		"user", false, nil, nil, time.Now(), time.Now(),
+		"user", false, nil, nil, nil, time.Now(), time.Now(),
 	}})
 	if err != nil {
 		t.Fatalf("scanUser with NULL optionals: %v", err)
@@ -178,8 +180,8 @@ func TestCovScanUserNormalisesNullOptionalColumns(t *testing.T) {
 	if got.AvatarURL != "" || got.Bio != "" {
 		t.Errorf("NULL optionals became %q/%q, want empty strings", got.AvatarURL, got.Bio)
 	}
-	if got.TelegramID != nil || got.DiscordID != nil {
-		t.Errorf("NULL telegram/discord ids became %v/%v, want nil", got.TelegramID, got.DiscordID)
+	if got.TelegramID != nil || got.DiscordID != nil || got.OxideID != nil {
+		t.Errorf("NULL telegram/discord/oxide ids became %v/%v/%v, want nil", got.TelegramID, got.DiscordID, got.OxideID)
 	}
 	if got.IsVerified {
 		t.Error("IsVerified = true for a row that said false")
