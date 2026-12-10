@@ -1,23 +1,23 @@
 {
     "platforms": {
         "android": {
-            "versionCode": 2,
-            "versionName": "2026.9.30",
+            "versionCode": 3,
+            "versionName": "2026.12.10",
             "releaseNotes": "",
-            "url": "",
-            "sha256": "",
-            "minVersionCode": 2
+            "url": "https://github.com/edhases/kadrbox/releases/download/v2026.12.10/oxide_film-2026.12.10-android.apk",
+            "sha256": "00c4c9e33cc051a998960b8290c0404955e3135368b371a016b54978b40e290f",
+            "minVersionCode": 3
         },
         "windows": {
-            "versionCode": 2,
-            "versionName": "2026.9.30",
+            "versionCode": 3,
+            "versionName": "2026.12.10",
             "releaseNotes": "",
-            "url": "",
-            "sha256": "",
-            "minVersionCode": 2
+            "url": "https://github.com/edhases/kadrbox/releases/download/v2026.12.10/oxide_film-2026.12.10-windows-x64.msix",
+            "sha256": "b8901be02748459135a4a982090dbadb59c1ea956f06b341fdcfc6e9df7fdc95",
+            "minVersionCode": 3
         }
     },
-    "versionName": "2026.9.30",
+    "versionName": "2026.12.10",
     "changelog": "",
-    "versionCode": 2
+    "versionCode": 3
 }
