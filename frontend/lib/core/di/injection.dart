@@ -95,7 +95,9 @@ Future<void> configureDependencies() async {
   await discordRpc.initialize();
   getIt.registerSingleton<DiscordRpcService>(discordRpc);
 
-  final mediaControlsService = SystemMediaControlsService(discordRpc: discordRpc);
+  final mediaControlsService = SystemMediaControlsService(
+    discordRpc: discordRpc,
+  );
   await mediaControlsService.initialize();
   getIt.registerSingleton<SystemMediaControlsService>(mediaControlsService);
 

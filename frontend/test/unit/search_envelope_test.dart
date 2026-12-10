@@ -198,9 +198,7 @@ void main() {
         'items': [],
       }, buildItem);
 
-      expect(envelope.segments.first.emptySources.map((s) => s.key), [
-        'src_a',
-      ]);
+      expect(envelope.segments.first.emptySources.map((s) => s.key), ['src_a']);
       expect(
         envelope.segments.first.emptySources.single.hasResults,
         isFalse,
@@ -278,26 +276,23 @@ void main() {
         });
         final provider = ServerBackedProvider(entry);
 
-        final envelope = SearchEnvelope.fromJson(
-          {
-            'query': 'Dune',
-            'items': [
-              {
-                'provider': 'src_a',
-                'id': 'src-a-dune-1',
-                'title': 'Dune',
-                'score': 1.0,
-              },
-              {
-                'provider': 'src_b',
-                'id': 'src-b-dune-2',
-                'title': 'Dune',
-                'score': 0.9,
-              },
-            ],
-          },
-          provider.mapItemForTest,
-        );
+        final envelope = SearchEnvelope.fromJson({
+          'query': 'Dune',
+          'items': [
+            {
+              'provider': 'src_a',
+              'id': 'src-a-dune-1',
+              'title': 'Dune',
+              'score': 1.0,
+            },
+            {
+              'provider': 'src_b',
+              'id': 'src-b-dune-2',
+              'title': 'Dune',
+              'score': 0.9,
+            },
+          ],
+        }, provider.mapItemForTest);
 
         expect(envelope.items, hasLength(2));
         expect(envelope.items[0].item.providerId, 'src_a');
@@ -317,10 +312,7 @@ void main() {
       });
       final provider = ServerBackedProvider(entry);
 
-      final item = provider.mapItemForTest({
-        'id': 'abc',
-        'title': 'Sample',
-      });
+      final item = provider.mapItemForTest({'id': 'abc', 'title': 'Sample'});
 
       expect(item.providerId, 'abc');
     });

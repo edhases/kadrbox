@@ -149,33 +149,35 @@ void main() {
       expect(envelope.segments.single.count, 4);
     });
 
-    test('an errored segment is reported as such, and its items are kept',
-        () async {
-      // The protocol makes `status` required precisely so one broken source
-      // does not make the whole catalogue look empty.
-      final provider = providerReturning({
-        'query': 'q',
-        'segments': [
-          {'id': 'ok_one', 'status': 'ok', 'item_count': 1},
-          {'id': 'broken', 'status': 'error', 'error': 'upstream_timeout'},
-        ],
-        'items': [
-          {
-            'id': 'ok_one:1',
-            'segment': 'ok_one',
-            'provider': 'ok_one',
-            'kind': 'movie',
-            'title': 'Kept',
-          },
-        ],
-      });
+    test(
+      'an errored segment is reported as such, and its items are kept',
+      () async {
+        // The protocol makes `status` required precisely so one broken source
+        // does not make the whole catalogue look empty.
+        final provider = providerReturning({
+          'query': 'q',
+          'segments': [
+            {'id': 'ok_one', 'status': 'ok', 'item_count': 1},
+            {'id': 'broken', 'status': 'error', 'error': 'upstream_timeout'},
+          ],
+          'items': [
+            {
+              'id': 'ok_one:1',
+              'segment': 'ok_one',
+              'provider': 'ok_one',
+              'kind': 'movie',
+              'title': 'Kept',
+            },
+          ],
+        });
 
-      final envelope = await provider.searchEnvelope('q');
+        final envelope = await provider.searchEnvelope('q');
 
-      expect(envelope.segments.map((s) => s.id), ['ok_one', 'broken']);
-      expect(envelope.segments.last.status, 'error');
-      expect(envelope.items.single.item.title, 'Kept');
-    });
+        expect(envelope.segments.map((s) => s.id), ['ok_one', 'broken']);
+        expect(envelope.segments.last.status, 'error');
+        expect(envelope.items.single.item.title, 'Kept');
+      },
+    );
 
     test('never synthesises a page number for an opaque token', () async {
       final provider = providerReturning({
@@ -244,18 +246,8 @@ void main() {
           {'id': 'ex', 'status': 'ok', 'item_count': 2},
         ],
         'items': [
-          {
-            'id': 'ex:1',
-            'provider': 'ex',
-            'kind': 'movie',
-            'title': 'Movie',
-          },
-          {
-            'id': 'ex:2',
-            'provider': 'ex',
-            'kind': 'series',
-            'title': 'Show',
-          },
+          {'id': 'ex:1', 'provider': 'ex', 'kind': 'movie', 'title': 'Movie'},
+          {'id': 'ex:2', 'provider': 'ex', 'kind': 'series', 'title': 'Show'},
         ],
       });
 

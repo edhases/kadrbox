@@ -49,7 +49,12 @@ void main() {
         },
         'voiceovers': [
           {'id': 'primary', 'label': 'Основна', 'lang': 'uk', 'default': true},
-          {'id': 'secondary', 'label': 'Дубляж', 'lang': 'ru', 'default': false},
+          {
+            'id': 'secondary',
+            'label': 'Дубляж',
+            'lang': 'ru',
+            'default': false,
+          },
         ],
         'seasons': [
           {'number': 1, 'label': 'Season 1', 'episode_count': 2},
@@ -86,7 +91,12 @@ void main() {
       // makes the id an opaque string, so there is nothing to re-serialise --
       // which is only safe if the mapper does not try.
       final details = provider.mapDetailsForTest({
-        'item': {'id': 'ex:s', 'provider': 'ex', 'kind': 'series', 'title': 'S'},
+        'item': {
+          'id': 'ex:s',
+          'provider': 'ex',
+          'kind': 'series',
+          'title': 'S',
+        },
         'episodes': [
           {'id': 'ex:s:1:1', 'season': 1, 'number': 1},
         ],
@@ -123,13 +133,23 @@ void main() {
 
     test('null or wrongly typed voiceovers degrade to an empty list', () {
       final missing = provider.mapDetailsForTest({
-        'item': {'id': 'ex:m3', 'provider': 'ex', 'kind': 'movie', 'title': 'M'},
+        'item': {
+          'id': 'ex:m3',
+          'provider': 'ex',
+          'kind': 'movie',
+          'title': 'M',
+        },
         'voiceovers': null,
       });
       expect(missing.voiceovers, isEmpty);
 
       final wrongType = provider.mapDetailsForTest({
-        'item': {'id': 'ex:m4', 'provider': 'ex', 'kind': 'movie', 'title': 'M'},
+        'item': {
+          'id': 'ex:m4',
+          'provider': 'ex',
+          'kind': 'movie',
+          'title': 'M',
+        },
         'voiceovers': 'primary',
       });
       expect(wrongType.voiceovers, isEmpty);
@@ -137,7 +157,12 @@ void main() {
 
     test('drops unnamed voiceovers and survives a hostile shape', () {
       final details = provider.mapDetailsForTest({
-        'item': {'id': 'ex:m5', 'provider': 'ex', 'kind': 'movie', 'title': 'M'},
+        'item': {
+          'id': 'ex:m5',
+          'provider': 'ex',
+          'kind': 'movie',
+          'title': 'M',
+        },
         'voiceovers': [
           'not an object',
           {'id': 'nameless', 'label': ''},
@@ -155,7 +180,12 @@ void main() {
       // The protocol requires `id`, but a server that omits it should still
       // render one labelled dropdown row rather than none.
       final details = provider.mapDetailsForTest({
-        'item': {'id': 'ex:m6', 'provider': 'ex', 'kind': 'movie', 'title': 'M'},
+        'item': {
+          'id': 'ex:m6',
+          'provider': 'ex',
+          'kind': 'movie',
+          'title': 'M',
+        },
         'voiceovers': [
           {'label': 'Без ідентифікатора'},
         ],
@@ -169,7 +199,12 @@ void main() {
   group('_mapDetails seasons and episodes', () {
     test('a movie shaped as one season of one episode is not a series', () {
       final details = provider.mapDetailsForTest({
-        'item': {'id': 'ex:m7', 'provider': 'ex', 'kind': 'movie', 'title': 'M'},
+        'item': {
+          'id': 'ex:m7',
+          'provider': 'ex',
+          'kind': 'movie',
+          'title': 'M',
+        },
         'seasons': [
           {'number': 1, 'label': 'Season 1', 'episode_count': 1},
         ],
@@ -184,7 +219,12 @@ void main() {
 
     test('a series with several seasons or episodes is a series', () {
       final manySeasons = provider.mapDetailsForTest({
-        'item': {'id': 'ex:s2', 'provider': 'ex', 'kind': 'series', 'title': 'S'},
+        'item': {
+          'id': 'ex:s2',
+          'provider': 'ex',
+          'kind': 'series',
+          'title': 'S',
+        },
         'seasons': [
           {'number': 1, 'label': 'S1', 'episode_count': 1},
           {'number': 2, 'label': 'S2', 'episode_count': 1},
@@ -199,7 +239,12 @@ void main() {
       // Servers do mislabel a series as `movie`, so the shape is trusted over
       // the declared kind.
       final manyEpisodes = provider.mapDetailsForTest({
-        'item': {'id': 'ex:s3', 'provider': 'ex', 'kind': 'movie', 'title': 'S'},
+        'item': {
+          'id': 'ex:s3',
+          'provider': 'ex',
+          'kind': 'movie',
+          'title': 'S',
+        },
         'seasons': [
           {'number': 1, 'label': 'S1', 'episode_count': 2},
         ],
@@ -213,7 +258,12 @@ void main() {
 
     test('absent seasons stay null so movies are distinguishable', () {
       final details = provider.mapDetailsForTest({
-        'item': {'id': 'ex:m8', 'provider': 'ex', 'kind': 'movie', 'title': 'M'},
+        'item': {
+          'id': 'ex:m8',
+          'provider': 'ex',
+          'kind': 'movie',
+          'title': 'M',
+        },
       });
 
       expect(details.seasons, isNull);
@@ -223,7 +273,12 @@ void main() {
 
     test('seasons come back in ascending order whatever order they arrive', () {
       final details = provider.mapDetailsForTest({
-        'item': {'id': 'ex:s4', 'provider': 'ex', 'kind': 'series', 'title': 'S'},
+        'item': {
+          'id': 'ex:s4',
+          'provider': 'ex',
+          'kind': 'series',
+          'title': 'S',
+        },
         'seasons': [
           {'number': 3, 'label': 'S3', 'episode_count': 1},
           {'number': 1, 'label': 'S1', 'episode_count': 1},

@@ -22,7 +22,8 @@ class CatalogClient {
 
   CatalogClient({required String baseUrl, Dio? dio})
     : baseUrl = baseUrl.replaceAll(RegExp(r'/+$'), ''),
-      _dio = dio ??
+      _dio =
+          dio ??
           Dio(
             BaseOptions(
               connectTimeout: const Duration(seconds: 6),
@@ -119,7 +120,8 @@ class CatalogClient {
 
     final scheme = uri.scheme.toLowerCase();
     final host = uri.host.toLowerCase();
-    final isDefaultPort = (scheme == 'http' && uri.port == 80) ||
+    final isDefaultPort =
+        (scheme == 'http' && uri.port == 80) ||
         (scheme == 'https' && uri.port == 443);
     final authority = isDefaultPort ? host : '$host:${uri.port}';
     return '$scheme://$authority${uri.path}';
@@ -202,12 +204,12 @@ class CatalogClient {
     return _asMap(response.data);
   }
 
-  Future<Response<dynamic>> _get(String path, [Map<String, dynamic>? query]) async {
+  Future<Response<dynamic>> _get(
+    String path, [
+    Map<String, dynamic>? query,
+  ]) async {
     try {
-      return await _dio.get<dynamic>(
-        '$baseUrl$path',
-        queryParameters: query,
-      );
+      return await _dio.get<dynamic>('$baseUrl$path', queryParameters: query);
     } on DioException catch (e) {
       // Marked as transport so the caller can suppress a repeat: a catalog that
       // is unreachable will still be unreachable thirty seconds later.
@@ -258,8 +260,10 @@ class CatalogStatus {
   final String app;
   final Set<String> capabilities;
 
-  bool get isNewerThanApp => protocolVersion > CatalogClient.supportedProtocolVersion;
-  bool get isOlderThanApp => protocolVersion < CatalogClient.supportedProtocolVersion;
+  bool get isNewerThanApp =>
+      protocolVersion > CatalogClient.supportedProtocolVersion;
+  bool get isOlderThanApp =>
+      protocolVersion < CatalogClient.supportedProtocolVersion;
 
   bool supports(String capability) => capabilities.contains(capability);
 
@@ -280,7 +284,11 @@ class CatalogStatus {
 
 /// A failure with a reason already phrased for the user.
 class CatalogException implements Exception {
-  const CatalogException(this.message, {this.statusCode, this.isTransport = false});
+  const CatalogException(
+    this.message, {
+    this.statusCode,
+    this.isTransport = false,
+  });
 
   final String message;
 

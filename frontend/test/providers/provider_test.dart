@@ -309,17 +309,17 @@ void main() {
         isNull,
       );
       expect(
-        provider
-            .mapStreamForTest({
-              'url': 'https://cdn.tv/a.mp4',
-              'headers': {'X-Token': '1'},
-            })
-            .headers,
+        provider.mapStreamForTest({
+          'url': 'https://cdn.tv/a.mp4',
+          'headers': {'X-Token': '1'},
+        }).headers,
         isNull,
       );
       expect(
-        provider.mapStreamForTest({'url': 'https://cdn.tv/a.mp4', 'headers': 7})
-            .headers,
+        provider.mapStreamForTest({
+          'url': 'https://cdn.tv/a.mp4',
+          'headers': 7,
+        }).headers,
         isNull,
       );
     });
@@ -348,7 +348,12 @@ void main() {
       // needs no request per episode; MediaDetails nests them, so the grouping
       // happens in the mapper.
       final details = provider.mapDetailsForTest({
-        'item': {'id': 'ex:show', 'provider': 'ex', 'kind': 'series', 'title': 'Example'},
+        'item': {
+          'id': 'ex:show',
+          'provider': 'ex',
+          'kind': 'series',
+          'title': 'Example',
+        },
         'seasons': [
           {'number': 1, 'label': 'Season 1', 'episode_count': 2},
           {'number': 2, 'label': 'Season 2', 'episode_count': 1},
@@ -376,7 +381,12 @@ void main() {
 
     test('a season the server summarised but never populated still appears', () {
       final details = provider.mapDetailsForTest({
-        'item': {'id': 'ex:show', 'provider': 'ex', 'kind': 'series', 'title': 'Example'},
+        'item': {
+          'id': 'ex:show',
+          'provider': 'ex',
+          'kind': 'series',
+          'title': 'Example',
+        },
         'seasons': [
           {'number': 1, 'label': 'Season 1', 'episode_count': 2},
           {'number': 2, 'label': 'Season 2', 'episode_count': 0},
@@ -391,16 +401,24 @@ void main() {
       expect(details.seasons!.map((s) => s.number), [1]);
     });
 
-    test('an episode without a season is dropped rather than filed under 0', () {
-      final details = provider.mapDetailsForTest({
-        'item': {'id': 'ex:show', 'provider': 'ex', 'kind': 'series', 'title': 'Example'},
-        'seasons': const [],
-        'episodes': [
-          {'id': 'ex:show:x:1', 'number': 1, 'title': 'No season'},
-        ],
-      });
-      expect(details.seasons, isNull);
-    });
+    test(
+      'an episode without a season is dropped rather than filed under 0',
+      () {
+        final details = provider.mapDetailsForTest({
+          'item': {
+            'id': 'ex:show',
+            'provider': 'ex',
+            'kind': 'series',
+            'title': 'Example',
+          },
+          'seasons': const [],
+          'episodes': [
+            {'id': 'ex:show:x:1', 'number': 1, 'title': 'No season'},
+          ],
+        });
+        expect(details.seasons, isNull);
+      },
+    );
 
     test('a movie has no seasons at all, which is what null means', () {
       // MediaDetails reads null as "this is a movie" and renders no episode
@@ -429,7 +447,12 @@ void main() {
 
     test('reads voiceovers by their protocol label, not a legacy name', () {
       final details = provider.mapDetailsForTest({
-        'item': {'id': 'ex:film', 'provider': 'ex', 'kind': 'movie', 'title': 'F'},
+        'item': {
+          'id': 'ex:film',
+          'provider': 'ex',
+          'kind': 'movie',
+          'title': 'F',
+        },
         'voiceovers': [
           {'id': 'en', 'label': 'English', 'lang': 'en', 'default': true},
           {'id': 'uk', 'label': 'Ukrainian', 'lang': 'uk', 'default': false},
@@ -443,11 +466,8 @@ void main() {
     });
 
     test('maps the protocol kind onto a content type', () {
-      ContentType typeOf(String? kind) => provider.mapItemForTest({
-        'id': 'x',
-        'title': 't',
-        'kind': kind,
-      }).type;
+      ContentType typeOf(String? kind) =>
+          provider.mapItemForTest({'id': 'x', 'title': 't', 'kind': kind}).type;
 
       expect(typeOf('movie'), ContentType.movie);
       expect(typeOf('series'), ContentType.series);

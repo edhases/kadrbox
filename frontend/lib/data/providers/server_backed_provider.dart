@@ -193,7 +193,8 @@ class ServerBackedProvider extends ContentProvider {
         // looking like an empty catalogue. CatalogException.isRetryable carries
         // the same rule as the status-code check below: transport failures and
         // 5xx yes, client errors no.
-        final retryable = e is NetworkException ||
+        final retryable =
+            e is NetworkException ||
             (e is ServerException && e.statusCode >= 500) ||
             (e is CatalogException && e.isRetryable);
         if (retryable) {
@@ -337,10 +338,7 @@ class ServerBackedProvider extends ContentProvider {
       final raw = await _catalog.search(q: query, kind: _kindOf(type));
       final items = SearchEnvelope.fromJson(raw, _mapItem).items;
 
-      return items
-          .map((s) => s.item)
-          .where((i) => i.title.isNotEmpty)
-          .toList();
+      return items.map((s) => s.item).where((i) => i.title.isNotEmpty).toList();
     });
     final result = List<MediaItem>.of(items);
     if (type != null) {
@@ -454,10 +452,7 @@ class ServerBackedProvider extends ContentProvider {
       // content type decides, and no type at all means browse everything.
       final raw = await _catalog.search(kind: kind ?? _kindOf(type));
       final list = SearchEnvelope.fromJson(raw, _mapItem).items;
-      return list
-          .map((s) => s.item)
-          .where((i) => i.title.isNotEmpty)
-          .toList();
+      return list.map((s) => s.item).where((i) => i.title.isNotEmpty).toList();
     });
     return List<MediaItem>.of(items);
   }
@@ -516,9 +511,7 @@ class ServerBackedProvider extends ContentProvider {
       ratingSource: null,
       type: _typeOf(_asString(json['kind']) ?? _asString(json['type'])),
       description: _asString(json['description']),
-      genres: genres is List
-          ? genres.map((e) => e.toString()).toList()
-          : null,
+      genres: genres is List ? genres.map((e) => e.toString()).toList() : null,
     );
   }
 
@@ -534,15 +527,14 @@ class ServerBackedProvider extends ContentProvider {
           ? Map<String, dynamic>.from(rawItem)
           : const <String, dynamic>{},
     );
-    final genres = json['genres'] ?? (rawItem is Map ? rawItem['genres'] : null);
+    final genres =
+        json['genres'] ?? (rawItem is Map ? rawItem['genres'] : null);
     return MediaDetails(
       item: item,
       fullDescription: rawItem is Map
           ? _asString(rawItem['description'])
           : null,
-      genres: genres is List
-          ? genres.map((e) => e.toString()).toList()
-          : null,
+      genres: genres is List ? genres.map((e) => e.toString()).toList() : null,
       seasons: _mapProtocolSeasons(json),
       voiceovers: _mapVoiceovers(json['voiceovers']),
     );
@@ -738,7 +730,8 @@ class ServerBackedProvider extends ContentProvider {
     return validateMediaUrl(url) == null;
   }
 
-  static String _refusalReason(String url) => validateMediaUrl(url) ?? 'unknown';
+  static String _refusalReason(String url) =>
+      validateMediaUrl(url) ?? 'unknown';
 
   /// Type-safe String coercion for values coming from the backend.
   static String? _asString(Object? value) {

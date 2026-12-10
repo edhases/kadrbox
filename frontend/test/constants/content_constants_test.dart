@@ -35,10 +35,7 @@ void main() {
 
   group('ProviderGenreMappings', () {
     test('should return a non-empty slug for a known provider', () {
-      final slug = ProviderGenreMappings.getSlugForProvider(
-        'src_a',
-        'Бойовик',
-      );
+      final slug = ProviderGenreMappings.getSlugForProvider('src_a', 'Бойовик');
       expect(slug, isNotEmpty);
     });
 

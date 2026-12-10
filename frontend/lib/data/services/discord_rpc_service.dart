@@ -6,7 +6,8 @@ import 'package:flutter/foundation.dart';
 /// Lightweight, native Discord Rich Presence client for Desktop (Windows & Linux).
 /// Connects directly to Discord local IPC pipe/socket without legacy C++ or ffi conflicts.
 class DiscordRpcService {
-  static const String _defaultClientId = '123456789012345678'; // Default generic Client ID
+  static const String _defaultClientId =
+      '123456789012345678'; // Default generic Client ID
   Socket? _socket;
   RandomAccessFile? _pipe;
   bool _isConnected = false;
@@ -41,7 +42,8 @@ class DiscordRpcService {
           } catch (_) {}
         }
       } else {
-        final runtimeDir = Platform.environment['XDG_RUNTIME_DIR'] ??
+        final runtimeDir =
+            Platform.environment['XDG_RUNTIME_DIR'] ??
             Platform.environment['TMPDIR'] ??
             Platform.environment['TMP'] ??
             '/tmp';
@@ -60,14 +62,13 @@ class DiscordRpcService {
 
       if (_isConnected) {
         // Send handshake (Opcode 0 = Handshake)
-        final handshakePayload = jsonEncode({
-          'v': 1,
-          'client_id': _clientId,
-        });
+        final handshakePayload = jsonEncode({'v': 1, 'client_id': _clientId});
         await _sendPacket(0, handshakePayload);
       }
     } catch (e) {
-      debugPrint('Discord RPC connection failed (Discord likely not running): $e');
+      debugPrint(
+        'Discord RPC connection failed (Discord likely not running): $e',
+      );
       _isConnected = false;
       try {
         _pipe?.close();
@@ -95,10 +96,7 @@ class DiscordRpcService {
     try {
       final activity = <String, dynamic>{
         'details': details,
-        'assets': {
-          'large_image': 'oxide_logo',
-          'large_text': 'Oxide Film',
-        },
+        'assets': {'large_image': 'oxide_logo', 'large_text': 'Oxide Film'},
       };
       if (state != null) {
         activity['state'] = state;
@@ -112,10 +110,7 @@ class DiscordRpcService {
 
       final payload = jsonEncode({
         'cmd': 'SET_ACTIVITY',
-        'args': {
-          'pid': pid,
-          'activity': activity,
-        },
+        'args': {'pid': pid, 'activity': activity},
         'nonce': DateTime.now().millisecondsSinceEpoch.toString(),
       });
 
@@ -132,10 +127,7 @@ class DiscordRpcService {
     try {
       final payload = jsonEncode({
         'cmd': 'SET_ACTIVITY',
-        'args': {
-          'pid': pid,
-          'activity': null,
-        },
+        'args': {'pid': pid, 'activity': null},
         'nonce': DateTime.now().millisecondsSinceEpoch.toString(),
       });
       await _sendPacket(1, payload);

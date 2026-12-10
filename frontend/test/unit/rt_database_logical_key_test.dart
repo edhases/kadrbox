@@ -264,20 +264,23 @@ void main() {
       expect(rows.single.title, 'new');
     });
 
-    test('an upgrade from an older schema still reaches the dedup step', () async {
-      await insertHistory(db, mediaId: 'm', providerId: 'p', title: 'old');
-      await db.migration.onUpgrade(db.createMigrator(), 9, 11);
+    test(
+      'an upgrade from an older schema still reaches the dedup step',
+      () async {
+        await insertHistory(db, mediaId: 'm', providerId: 'p', title: 'old');
+        await db.migration.onUpgrade(db.createMigrator(), 9, 11);
 
-      // The pre-10 data cleanup step ran without throwing and did not discard
-      // rows of a provider that is still in the catalog...
-      final rows = await db.select(db.watchHistory).get();
-      expect(rows.any((r) => r.providerId == 'p'), isTrue);
-      // ...and the dedup step ran on the way through, so the unique index over
-      // the COALESCE'd logical key is enforced.
-      await expectLater(
-        insertHistory(db, mediaId: 'm', providerId: 'p', title: 'new'),
-        throwsA(anything),
-      );
-    });
+        // The pre-10 data cleanup step ran without throwing and did not discard
+        // rows of a provider that is still in the catalog...
+        final rows = await db.select(db.watchHistory).get();
+        expect(rows.any((r) => r.providerId == 'p'), isTrue);
+        // ...and the dedup step ran on the way through, so the unique index over
+        // the COALESCE'd logical key is enforced.
+        await expectLater(
+          insertHistory(db, mediaId: 'm', providerId: 'p', title: 'new'),
+          throwsA(anything),
+        );
+      },
+    );
   });
 }

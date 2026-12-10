@@ -54,10 +54,7 @@ class _OpenStreamDialogState extends State<OpenStreamDialog> {
       setState(() => _error = problem);
       return;
     }
-    Navigator.pop(
-      context,
-      (action: action, url: _controller.text.trim()),
-    );
+    Navigator.pop(context, (action: action, url: _controller.text.trim()));
   }
 
   @override

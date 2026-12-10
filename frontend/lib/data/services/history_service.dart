@@ -317,7 +317,9 @@ class HistoryService extends ChangeNotifier {
             );
           }
         }
-        debugPrint('✅ Synced ${serverRecords.length} items from Kadrbox Server');
+        debugPrint(
+          '✅ Synced ${serverRecords.length} items from Kadrbox Server',
+        );
       } catch (e) {
         if (_isAuthError(e)) {
           _cloudSyncDisabled = true;

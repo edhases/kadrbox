@@ -31,7 +31,9 @@ void main() {
 
   /// Binds a server answering every request with [handler], and points a
   /// client at it.
-  Future<void> serve(Future<(int, String)> Function(HttpRequest) handler) async {
+  Future<void> serve(
+    Future<(int, String)> Function(HttpRequest) handler,
+  ) async {
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     received = [];
     client = CatalogClient(baseUrl: 'http://127.0.0.1:${server.port}');
@@ -40,15 +42,15 @@ void main() {
 
   /// A minimal well-formed /status payload, overridable per test.
   (int, String) ok(Map<String, Object?> overrides) => (
-        200,
-        jsonEncode({
-          'protocol_version': 1,
-          'catalog_id': 'cat-a',
-          'app': 'Example',
-          'capabilities': ['search', 'details', 'streams'],
-          ...overrides,
-        }),
-      );
+    200,
+    jsonEncode({
+      'protocol_version': 1,
+      'catalog_id': 'cat-a',
+      'app': 'Example',
+      'capabilities': ['search', 'details', 'streams'],
+      ...overrides,
+    }),
+  );
 
   tearDown(() async {
     client.dispose();
@@ -68,47 +70,58 @@ void main() {
       expect(status.compatibilityWarning, isNull);
     });
 
-    test('a server without protocol_version is rejected as "not a catalog"',
-        () async {
-      await serve((_) async => (200, jsonEncode({'app': 'Something else'})));
+    test(
+      'a server without protocol_version is rejected as "not a catalog"',
+      () async {
+        await serve((_) async => (200, jsonEncode({'app': 'Something else'})));
 
-      await expectLater(
-        client.handshake(),
-        throwsA(
-          isA<CatalogException>()
-              .having((e) => e.message, 'message', contains('не сервер каталогу')),
-        ),
-      );
-    });
+        await expectLater(
+          client.handshake(),
+          throwsA(
+            isA<CatalogException>().having(
+              (e) => e.message,
+              'message',
+              contains('не сервер каталогу'),
+            ),
+          ),
+        );
+      },
+    );
 
-    test('a server that omits catalog_id is accepted and gets a derived id',
-        () async {
-      // The normative contract (contracts/openapi.yaml) does not require
-      // catalog_id. Requiring it anyway rejected conforming servers, which is
-      // the same failure the contract warns about from the other side: a server
-      // we cannot update must never be able to break a deployed client.
-      await serve((_) async =>
-          (200, jsonEncode({'protocol_version': 1, 'app': 'Example'})));
-
-      final status = await client.handshake();
-
-      expect(status.protocolVersion, 1);
-      expect(status.catalogId, isNotEmpty);
-      // The derived id must be usable as a storage namespace component.
-      expect(status.catalogId, matches(RegExp(r'^[A-Za-z0-9._:-]+$')));
-    });
-
-    test('a blank or whitespace catalog_id falls back to the derived id',
-        () async {
-      for (final declared in ['', '   ', 42, null, <String>[]]) {
-        await serve((_) async => ok({'catalog_id': declared}));
+    test(
+      'a server that omits catalog_id is accepted and gets a derived id',
+      () async {
+        // The normative contract (contracts/openapi.yaml) does not require
+        // catalog_id. Requiring it anyway rejected conforming servers, which is
+        // the same failure the contract warns about from the other side: a server
+        // we cannot update must never be able to break a deployed client.
+        await serve(
+          (_) async =>
+              (200, jsonEncode({'protocol_version': 1, 'app': 'Example'})),
+        );
 
         final status = await client.handshake();
 
-        expect(status.catalogId, isNotEmpty, reason: 'declared=$declared');
-        expect(status.catalogId, isNot('   '));
-      }
-    });
+        expect(status.protocolVersion, 1);
+        expect(status.catalogId, isNotEmpty);
+        // The derived id must be usable as a storage namespace component.
+        expect(status.catalogId, matches(RegExp(r'^[A-Za-z0-9._:-]+$')));
+      },
+    );
+
+    test(
+      'a blank or whitespace catalog_id falls back to the derived id',
+      () async {
+        for (final declared in ['', '   ', 42, null, <String>[]]) {
+          await serve((_) async => ok({'catalog_id': declared}));
+
+          final status = await client.handshake();
+
+          expect(status.catalogId, isNotEmpty, reason: 'declared=$declared');
+          expect(status.catalogId, isNot('   '));
+        }
+      },
+    );
 
     test('a declared catalog_id always wins over the derived one', () async {
       await serve((_) async => ok({'catalog_id': '  cat-a  '}));
@@ -120,7 +133,9 @@ void main() {
     });
 
     test('a newer protocol warns but is not refused', () async {
-      await serve((_) async => ok({'protocol_version': 99, 'catalog_id': 'cat-f'}));
+      await serve(
+        (_) async => ok({'protocol_version': 99, 'catalog_id': 'cat-f'}),
+      );
 
       final status = await client.handshake();
 
@@ -129,19 +144,26 @@ void main() {
     });
 
     test('an older protocol also warns', () async {
-      await serve((_) async => ok({'protocol_version': 0, 'catalog_id': 'cat-o'}));
+      await serve(
+        (_) async => ok({'protocol_version': 0, 'catalog_id': 'cat-o'}),
+      );
 
       expect((await client.handshake()).isOlderThanApp, isTrue);
     });
 
-    test('unknown and non-string capabilities are ignored, not fatal', () async {
-      await serve((_) async => ok({
+    test(
+      'unknown and non-string capabilities are ignored, not fatal',
+      () async {
+        await serve(
+          (_) async => ok({
             'capabilities': ['search', 'somethingFromTheFuture', 42],
-          }));
+          }),
+        );
 
-      final status = await client.handshake();
-      expect(status.capabilities, {'search', 'somethingFromTheFuture'});
-    });
+        final status = await client.handshake();
+        expect(status.capabilities, {'search', 'somethingFromTheFuture'});
+      },
+    );
 
     test('404 says there is no catalog there, not "network error"', () async {
       await serve((_) async => (404, jsonEncode({'error': 'not found'})));
@@ -149,23 +171,32 @@ void main() {
       await expectLater(
         client.handshake(),
         throwsA(
-          isA<CatalogException>()
-              .having((e) => e.message, 'message', contains('немає сервера каталогу')),
+          isA<CatalogException>().having(
+            (e) => e.message,
+            'message',
+            contains('немає сервера каталогу'),
+          ),
         ),
       );
     });
 
-    test('429 tells the user to retry rather than showing a raw status', () async {
-      await serve((_) async => (429, jsonEncode({'error': 'slow down'})));
+    test(
+      '429 tells the user to retry rather than showing a raw status',
+      () async {
+        await serve((_) async => (429, jsonEncode({'error': 'slow down'})));
 
-      await expectLater(
-        client.handshake(),
-        throwsA(
-          isA<CatalogException>()
-              .having((e) => e.message, 'message', contains('обмежив запити')),
-        ),
-      );
-    });
+        await expectLater(
+          client.handshake(),
+          throwsA(
+            isA<CatalogException>().having(
+              (e) => e.message,
+              'message',
+              contains('обмежив запити'),
+            ),
+          ),
+        );
+      },
+    );
 
     test('a non-JSON body is reported rather than crashing', () async {
       await serve((_) async => (200, '<html>hello</html>'));

@@ -29,7 +29,10 @@ void main() {
 
   test('an explicit port is carried over', () {
     AppConfig.serverBaseUrl = 'https://example.com:8443';
-    expect(AppConfig.serverWsUrl, 'wss://example.com:8443/api/v1/ws/watch-party');
+    expect(
+      AppConfig.serverWsUrl,
+      'wss://example.com:8443/api/v1/ws/watch-party',
+    );
   });
 
   test('a trailing slash does not double up', () {
@@ -55,7 +58,10 @@ void main() {
     // ignore: avoid_print
     print('BUILT-URI: $uri');
     expect(uri.toString(), isNot(contains(':0')));
-    expect(uri.toString(), 'wss://film.oxideteam.pp.ua/api/v1/ws/watch-party'
-        '?room=ZHTFZP&user_id=1791236235734&user_name=User');
+    expect(
+      uri.toString(),
+      'wss://film.oxideteam.pp.ua/api/v1/ws/watch-party'
+      '?room=ZHTFZP&user_id=1791236235734&user_name=User',
+    );
   });
 }

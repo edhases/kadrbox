@@ -484,9 +484,13 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
                                     padding: const EdgeInsets.all(24),
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: Colors.white.withValues(alpha: 0.1),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.1,
+                                      ),
                                       border: Border.all(
-                                        color: Colors.white.withValues(alpha: 0.2),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.2,
+                                        ),
                                         width: 2,
                                       ),
                                     ),
@@ -509,7 +513,9 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
                                   Text(
                                     'Екран не витрачає енергію на рендеринг відео',
                                     style: TextStyle(
-                                      color: Colors.white.withValues(alpha: 0.7),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.7,
+                                      ),
                                       fontSize: 13,
                                     ),
                                   ),

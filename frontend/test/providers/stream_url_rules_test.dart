@@ -27,11 +27,7 @@ void main() {
         req.response.write(
           jsonEncode({
             'streams': servedUrls
-                .map((u) => {
-                      'url': u,
-                      'quality': 'auto',
-                      'voiceover': '',
-                    })
+                .map((u) => {'url': u, 'quality': 'auto', 'voiceover': ''})
                 .toList(),
             'subtitles': <Object>[],
           }),
@@ -84,16 +80,19 @@ void main() {
     expect(streams.single.url, contains('stream.m3u8'));
   });
 
-  test('even a loopback catalog cannot smuggle a file url to the player', () async {
-    // The local exemption is for the *network* rule, not for the scheme rule.
-    // A `file://` url is a local file read whose bytes the catalog then gets
-    // back; that is the sharp end of the whole protocol.
-    servedUrls = ['file:///C:/Users/someone/secret.txt'];
+  test(
+    'even a loopback catalog cannot smuggle a file url to the player',
+    () async {
+      // The local exemption is for the *network* rule, not for the scheme rule.
+      // A `file://` url is a local file read whose bytes the catalog then gets
+      // back; that is the sharp end of the whole protocol.
+      servedUrls = ['file:///C:/Users/someone/secret.txt'];
 
-    final streams = await localProvider().getStreams('id');
+      final streams = await localProvider().getStreams('id');
 
-    expect(streams, isEmpty);
-  });
+      expect(streams, isEmpty);
+    },
+  );
 
   test('a loopback catalog cannot smuggle a non-http scheme', () async {
     servedUrls = [

@@ -557,10 +557,7 @@ void main() {
 
       expect(find.text('Бетмен'), findsWidgets);
       // Failure banner should mention src_c
-      expect(
-        find.textContaining('Недоступні джерела: src_c'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Недоступні джерела: src_c'), findsOneWidget);
       expect(find.text('Повторити'), findsOneWidget);
     },
   );

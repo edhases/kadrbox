@@ -87,7 +87,12 @@ Map<String, dynamic> _browseBody(List<Map<String, Object?>> items) => {
   'canonical': '',
   'took_ms': 1,
   'segments': [
-    {'id': 'ex', 'label': 'Example', 'provider': 'ex', 'item_count': items.length},
+    {
+      'id': 'ex',
+      'label': 'Example',
+      'provider': 'ex',
+      'item_count': items.length,
+    },
   ],
   'items': items,
   'filtered_out': 0,
@@ -149,7 +154,11 @@ void main() {
     test('streams are coalesced but never cached', () async {
       catalog.bodies['/streams'] = {
         'streams': [
-          {'url': 'https://cdn.example/x.m3u8', 'quality': 'auto', 'voiceover': ''},
+          {
+            'url': 'https://cdn.example/x.m3u8',
+            'quality': 'auto',
+            'voiceover': '',
+          },
         ],
         'subtitles': <Object>[],
       };
@@ -172,12 +181,7 @@ void main() {
 
     test('details are served from the short cache afterwards', () async {
       catalog.bodies['/details'] = {
-        'item': {
-          'id': 'ex:d',
-          'provider': 'ex',
-          'kind': 'movie',
-          'title': 'D',
-        },
+        'item': {'id': 'ex:d', 'provider': 'ex', 'kind': 'movie', 'title': 'D'},
         'voiceovers': <Object>[],
         'seasons': <Object>[],
         'episodes': <Object>[],
@@ -197,12 +201,7 @@ void main() {
 
     test('details cache expires', () async {
       catalog.bodies['/details'] = {
-        'item': {
-          'id': 'ex:d',
-          'provider': 'ex',
-          'kind': 'movie',
-          'title': 'D',
-        },
+        'item': {'id': 'ex:d', 'provider': 'ex', 'kind': 'movie', 'title': 'D'},
         'voiceovers': <Object>[],
         'seasons': <Object>[],
         'episodes': <Object>[],

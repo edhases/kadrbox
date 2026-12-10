@@ -80,7 +80,12 @@ void main() {
                 'title': 'Example Show',
               },
               'voiceovers': [
-                {'id': 'uk', 'label': 'Ukrainian', 'lang': 'uk', 'default': true},
+                {
+                  'id': 'uk',
+                  'label': 'Ukrainian',
+                  'lang': 'uk',
+                  'default': true,
+                },
               ],
               'seasons': [
                 {'number': 1, 'label': 'Season 1', 'episode_count': 2},
@@ -143,15 +148,17 @@ void main() {
   });
 
   group('content comes from the registered catalog', () {
-    test('the handshake registers, then search hits /search on that server',
-        () async {
-      final items = await provider.search('dune');
+    test(
+      'the handshake registers, then search hits /search on that server',
+      () async {
+        final items = await provider.search('dune');
 
-      expect(items, hasLength(1));
-      expect(items.first.title, 'Example Feature');
-      expect(paths, ['/search']);
-      expect(queries.first['q'], 'dune');
-    });
+        expect(items, hasLength(1));
+        expect(items.first.title, 'Example Feature');
+        expect(paths, ['/search']);
+        expect(queries.first['q'], 'dune');
+      },
+    );
 
     test('no request ever goes to our own backend', () async {
       await provider.search('dune');
@@ -163,28 +170,35 @@ void main() {
       expect(paths, ['/search', '/details', '/streams']);
     });
 
-    test('details reads the nested item and groups the flat episodes',
-        () async {
-      final details = await provider.getDetails('ex:dune-2021');
+    test(
+      'details reads the nested item and groups the flat episodes',
+      () async {
+        final details = await provider.getDetails('ex:dune-2021');
 
-      expect(details.item.title, 'Example Show');
-      expect(details.item.type, ContentType.series);
-      expect(queries[0]['id'], 'ex:dune-2021');
+        expect(details.item.title, 'Example Show');
+        expect(details.item.type, ContentType.series);
+        expect(queries[0]['id'], 'ex:dune-2021');
 
-      final seasons = details.seasons!;
-      expect(seasons.length, 1);
-      expect(seasons.first.title, 'Season 1');
-      expect(seasons.first.episodes.length, 2);
-      expect(seasons.first.episodes.first.streamRef, 'ex:show:1:1');
-      expect(seasons.first.episodes.first.duration,
-          const Duration(milliseconds: 1500000));
+        final seasons = details.seasons!;
+        expect(seasons.length, 1);
+        expect(seasons.first.title, 'Season 1');
+        expect(seasons.first.episodes.length, 2);
+        expect(seasons.first.episodes.first.streamRef, 'ex:show:1:1');
+        expect(
+          seasons.first.episodes.first.duration,
+          const Duration(milliseconds: 1500000),
+        );
 
-      expect(details.voiceovers.single.name, 'Ukrainian');
-    });
+        expect(details.voiceovers.single.name, 'Ukrainian');
+      },
+    );
 
     test('streams carry their voiceover, headers and subtitles', () async {
-      final streams = await provider.getStreams('ex:show:1:1',
-          season: 1, episode: 1);
+      final streams = await provider.getStreams(
+        'ex:show:1:1',
+        season: 1,
+        episode: 1,
+      );
 
       expect(streams, hasLength(1));
       expect(streams.first.url, 'https://cdn.example/hls/master.m3u8');

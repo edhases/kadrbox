@@ -173,10 +173,7 @@ class _KadrboxServerBackend implements WatchPartyBackend {
         userName: myName,
       );
 
-      _ws = await _server.connectWatchParty(
-        roomCode: roomCode,
-        ticket: ticket,
-      );
+      _ws = await _server.connectWatchParty(roomCode: roomCode, ticket: ticket);
 
       _sub = _ws!.listen(
         (data) {

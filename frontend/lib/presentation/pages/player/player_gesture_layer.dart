@@ -52,7 +52,10 @@ class _PlayerGestureLayerState extends State<PlayerGestureLayer> {
       // Scroll up: delta.dy < 0 -> increase volume (+5%)
       // Scroll down: delta.dy > 0 -> decrease volume (-5%)
       final delta = event.scrollDelta.dy < 0 ? 5.0 : -5.0;
-      final newVolume = (widget.controller.state.volume + delta).clamp(0.0, 150.0);
+      final newVolume = (widget.controller.state.volume + delta).clamp(
+        0.0,
+        150.0,
+      );
       widget.controller.setVolume(newVolume);
       _showVolumeHud(newVolume);
     }
@@ -101,9 +104,7 @@ class _PlayerGestureLayerState extends State<PlayerGestureLayer> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: _isBoosted
-                        ? Colors.black87
-                        : Colors.black54,
+                    color: _isBoosted ? Colors.black87 : Colors.black54,
                     border: _isBoosted
                         ? Border.all(color: Colors.orangeAccent, width: 1.5)
                         : null,
@@ -116,8 +117,8 @@ class _PlayerGestureLayerState extends State<PlayerGestureLayer> {
                         _isBoosted
                             ? Icons.campaign
                             : (widget.controller.state.volume == 0
-                                ? Icons.volume_off
-                                : Icons.volume_up),
+                                  ? Icons.volume_off
+                                  : Icons.volume_up),
                         color: _isBoosted ? Colors.orangeAccent : Colors.white,
                         size: 22,
                       ),
@@ -125,7 +126,9 @@ class _PlayerGestureLayerState extends State<PlayerGestureLayer> {
                       Text(
                         _overlayText!,
                         style: TextStyle(
-                          color: _isBoosted ? Colors.orangeAccent : Colors.white,
+                          color: _isBoosted
+                              ? Colors.orangeAccent
+                              : Colors.white,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),

@@ -48,7 +48,10 @@ void main() {
         localPath: '/storage/100.mp4',
         quality: '1080p',
         voiceover: 'Дубляж',
-        headers: {'User-Agent': 'TestUA', 'Referer': 'https://catalog.example/'},
+        headers: {
+          'User-Agent': 'TestUA',
+          'Referer': 'https://catalog.example/',
+        },
         localPosterPath: '/storage/poster.jpg',
         duration: 10140,
       );
@@ -63,10 +66,7 @@ void main() {
       expect(dl.headers, contains('TestUA'));
 
       // Initial status is pending, not completed
-      final downloadedBefore = await downloadsDao.isDownloaded(
-        'm100',
-        'src_a',
-      );
+      final downloadedBefore = await downloadsDao.isDownloaded('m100', 'src_a');
       expect(downloadedBefore, isFalse);
 
       final all = await downloadsDao.getAll();

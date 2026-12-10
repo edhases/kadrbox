@@ -349,7 +349,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-@override
+  @override
   Widget build(BuildContext context) {
     final isDesktopPlatform =
         !kIsWeb &&

@@ -13,7 +13,7 @@ class SystemMediaControlsService {
   bool _isInitialized = false;
 
   SystemMediaControlsService({DiscordRpcService? discordRpc})
-      : _discordRpc = discordRpc;
+    : _discordRpc = discordRpc;
 
   bool get isSupported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
@@ -87,8 +87,7 @@ class SystemMediaControlsService {
     var artist = 'Oxide Film';
 
     final state = controller.state;
-    if (state.currentSeason != null &&
-        state.currentEpisode != null) {
+    if (state.currentSeason != null && state.currentEpisode != null) {
       artist = 'Сезон ${state.currentSeason}, Серія ${state.currentEpisode}';
       if (state.currentEpisodeTitle != null &&
           state.currentEpisodeTitle!.isNotEmpty) {
@@ -146,7 +145,8 @@ class SystemMediaControlsService {
     var state = playing ? 'Дивиться' : 'На паузі';
     if (controller.state.currentSeason != null &&
         controller.state.currentEpisode != null) {
-      state += ' (S${controller.state.currentSeason}:E${controller.state.currentEpisode})';
+      state +=
+          ' (S${controller.state.currentSeason}:E${controller.state.currentEpisode})';
     }
 
     final duration = controller.state.duration;
@@ -155,7 +155,8 @@ class SystemMediaControlsService {
 
     if (playing && duration > position) {
       final remainingSec = (duration - position).inSeconds;
-      endTimestamp = (DateTime.now().millisecondsSinceEpoch ~/ 1000) + remainingSec;
+      endTimestamp =
+          (DateTime.now().millisecondsSinceEpoch ~/ 1000) + remainingSec;
     }
 
     rpc.updatePresence(

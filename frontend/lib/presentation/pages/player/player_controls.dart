@@ -1303,7 +1303,9 @@ class _VolumeSlider extends StatelessWidget {
               color: isBoosted ? Colors.orangeAccent : Colors.white,
               size: 20,
             ),
-            tooltip: currentVolume == 0 ? 'Увімкнути звук (M)' : 'Вимкнути звук (M)',
+            tooltip: currentVolume == 0
+                ? 'Увімкнути звук (M)'
+                : 'Вимкнути звук (M)',
             onPressed: controller.toggleMute,
           ),
           const SizedBox(width: 6),
@@ -1313,7 +1315,9 @@ class _VolumeSlider extends StatelessWidget {
                 thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
                 overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
                 trackHeight: 2,
-                activeTrackColor: isBoosted ? Colors.orangeAccent : Colors.white,
+                activeTrackColor: isBoosted
+                    ? Colors.orangeAccent
+                    : Colors.white,
                 inactiveTrackColor: Colors.white24,
                 thumbColor: isBoosted ? Colors.orangeAccent : Colors.white,
               ),

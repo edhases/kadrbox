@@ -15,16 +15,21 @@ void main() {
   group('derived catalog_id', () {
     /// The derivation is a pure function of the URL string, so it can be tested
     /// without any server at all.
-    String derive(String url) =>
-        CatalogClient(baseUrl: url).derivedCatalogId;
+    String derive(String url) => CatalogClient(baseUrl: url).derivedCatalogId;
 
     test('is stable across identical URLs', () {
-      expect(derive('https://a.example/catalog'), derive('https://a.example/catalog'));
+      expect(
+        derive('https://a.example/catalog'),
+        derive('https://a.example/catalog'),
+      );
     });
 
     test('ignores a trailing slash', () {
       expect(derive('https://a.example/cat'), derive('https://a.example/cat/'));
-      expect(derive('https://a.example/cat'), derive('https://a.example/cat///'));
+      expect(
+        derive('https://a.example/cat'),
+        derive('https://a.example/cat///'),
+      );
     });
 
     test('ignores scheme and host case', () {
@@ -33,7 +38,10 @@ void main() {
     });
 
     test('ignores an explicit default port', () {
-      expect(derive('https://a.example/cat'), derive('https://a.example:443/cat'));
+      expect(
+        derive('https://a.example/cat'),
+        derive('https://a.example:443/cat'),
+      );
       expect(derive('http://a.example/cat'), derive('http://a.example:80/cat'));
     });
 
@@ -46,11 +54,17 @@ void main() {
     });
 
     test('distinguishes a non-default port', () {
-      expect(derive('https://a.example/cat'), isNot(derive('https://a.example:8443/cat')));
+      expect(
+        derive('https://a.example/cat'),
+        isNot(derive('https://a.example:8443/cat')),
+      );
     });
 
     test('distinguishes scheme, so http and https do not share history', () {
-      expect(derive('http://a.example/cat'), isNot(derive('https://a.example/cat')));
+      expect(
+        derive('http://a.example/cat'),
+        isNot(derive('https://a.example/cat')),
+      );
     });
 
     test('keeps the host readable as a prefix', () {
@@ -63,7 +77,11 @@ void main() {
         'http://127.0.0.1:8080',
         'https://xn--80ak6aa92e.example/cat',
       ]) {
-        expect(derive(url), matches(RegExp(r'^[A-Za-z0-9._:-]+$')), reason: url);
+        expect(
+          derive(url),
+          matches(RegExp(r'^[A-Za-z0-9._:-]+$')),
+          reason: url,
+        );
       }
     });
 

@@ -19,12 +19,11 @@ Future<_Popped> openStreamDialog(WidgetTester tester) async {
           body: Center(
             child: ElevatedButton(
               onPressed: () async {
-                popped.value = await showDialog<
-                  ({StreamDialogAction action, String url})
-                >(
-                  context: context,
-                  builder: (_) => const OpenStreamDialog(),
-                );
+                popped.value =
+                    await showDialog<({StreamDialogAction action, String url})>(
+                      context: context,
+                      builder: (_) => const OpenStreamDialog(),
+                    );
               },
               child: const Text('open'),
             ),
@@ -77,8 +76,9 @@ void main() {
     );
   }
 
-  testWidgets('cancelling runs the exit animation without throwing',
-      (tester) async {
+  testWidgets('cancelling runs the exit animation without throwing', (
+    tester,
+  ) async {
     await openStreamDialog(tester);
 
     await tester.tap(find.text('Скасувати'));
@@ -93,8 +93,9 @@ void main() {
     expect(find.byType(OpenStreamDialog), findsNothing);
   });
 
-  testWidgets('playing a valid URL pops it back with the play action',
-      (tester) async {
+  testWidgets('playing a valid URL pops it back with the play action', (
+    tester,
+  ) async {
     final popped = await openStreamDialog(tester);
 
     await tester.enterText(
@@ -111,8 +112,9 @@ void main() {
     expect(popped.value?.url, 'https://cdn.example.com/a.m3u8');
   });
 
-  testWidgets('the watch-party action survives the exit animation',
-      (tester) async {
+  testWidgets('the watch-party action survives the exit animation', (
+    tester,
+  ) async {
     final popped = await openStreamDialog(tester);
 
     await tester.enterText(
@@ -129,8 +131,9 @@ void main() {
     expect(popped.value?.url, 'https://cdn.example.com/a.m3u8');
   });
 
-  testWidgets('an invalid URL keeps the dialog open and shows the reason',
-      (tester) async {
+  testWidgets('an invalid URL keeps the dialog open and shows the reason', (
+    tester,
+  ) async {
     final popped = await openStreamDialog(tester);
 
     await tester.enterText(find.byType(TextField), 'http://192.168.1.1/x.m3u8');

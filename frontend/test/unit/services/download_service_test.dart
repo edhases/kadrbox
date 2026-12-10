@@ -209,10 +209,7 @@ void main() {
         );
 
         // Verify query getters
-        expect(
-          downloadService.isAvailableOffline('movie_42', 'src_a'),
-          isTrue,
-        );
+        expect(downloadService.isAvailableOffline('movie_42', 'src_a'), isTrue);
         expect(
           downloadService.getLocalPath('movie_42', 'src_a'),
           download.localPath,

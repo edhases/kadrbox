@@ -37,10 +37,7 @@ void main() {
 
     server.listen((HttpRequest req) async {
       final key = '${req.method} ${req.uri.path}';
-      seen[key] = {
-        'query': req.uri.queryParameters,
-        'headers': req.headers,
-      };
+      seen[key] = {'query': req.uri.queryParameters, 'headers': req.headers};
 
       if (key == 'POST /api/v1/auth/login') {
         req.response.headers.contentType = ContentType.json;
@@ -61,8 +58,7 @@ void main() {
 
       if (key == 'POST /api/v1/watch-party/tickets') {
         // Mirrors the server: the route sits behind AuthMiddleware.
-        final auth =
-            req.headers.value(HttpHeaders.authorizationHeader) ?? '';
+        final auth = req.headers.value(HttpHeaders.authorizationHeader) ?? '';
         if (!auth.startsWith('Bearer ')) {
           req.response.statusCode = HttpStatus.unauthorized;
           req.response.write(jsonEncode({'error': 'authentication required'}));
@@ -212,8 +208,7 @@ void main() {
       expect(await ws.first, 'joined');
     });
 
-    test('puts the ticket and the room on the wire, and nothing else',
-        () async {
+    test('puts the ticket and the room on the wire, and nothing else', () async {
       await signIn();
       final ticket = await service.issueWatchPartyTicket(
         roomCode: 'ROOM1',
